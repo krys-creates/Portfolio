@@ -1386,3 +1386,119 @@ html[data-theme="dark"] img[src$="git 2.png"],
 html[data-theme="dark"] img[src$="codex.png"] {
   filter: invert(1);
 }
+
+/* ---------------------------------------------------------------------
+   14. HYGIA "COMING SOON" TEASER
+   Small closable card, built and shown by js/hygia-teaser.js once the
+   visitor has scrolled a little way into the works section.
+   --------------------------------------------------------------------- */
+.hygia-teaser {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  width: 320px;
+  max-width: calc(100vw - 28px);
+  padding: 0.95rem 2.4rem 0.95rem 1rem;
+  background: var(--color-white);
+  border: 1px solid var(--color-border-strong);
+  border-left: 3px solid var(--color-orange);
+  border-radius: 4px;
+  box-shadow: 0 14px 36px rgba(23, 20, 18, 0.16);
+  opacity: 0;
+  visibility: hidden;
+  -webkit-transform: translateY(14px);
+  transform: translateY(14px);
+  transition: opacity 0.4s var(--ease-soft), -webkit-transform 0.5s var(--ease-out),
+              transform 0.5s var(--ease-out), visibility 0.4s;
+}
+
+.hygia-teaser.is-open {
+  opacity: 1;
+  visibility: visible;
+  -webkit-transform: translateY(0);
+  transform: translateY(0);
+}
+
+.hygia-teaser__close {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.45rem;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-text-muted);
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: color var(--transition-fast) var(--ease-soft);
+}
+
+.hygia-teaser__close:hover,
+.hygia-teaser__close:focus-visible {
+  color: var(--color-orange);
+}
+
+.hygia-teaser__close:focus-visible {
+  outline: 2px solid var(--color-orange);
+  outline-offset: 1px;
+}
+
+.hygia-teaser__logo {
+  flex: none;
+  width: 52px;
+  height: auto;
+}
+
+.hygia-teaser__body {
+  min-width: 0;
+}
+
+.hygia-teaser__eyebrow {
+  margin: 0;
+  font-size: 0.68rem;
+  letter-spacing: 0.02em;
+  color: var(--color-text-muted);
+}
+
+.hygia-teaser__eyebrow span {
+  color: var(--color-orange);
+}
+
+.hygia-teaser__title {
+  margin: 0.15rem 0 0.25rem;
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--color-text);
+}
+
+.hygia-teaser__text {
+  margin: 0;
+  font-size: 0.74rem;
+  line-height: 1.5;
+  color: var(--color-text);
+}
+
+@media (max-width: 640px) {
+  .hygia-teaser {
+    right: 14px;
+    left: 14px;
+    width: auto;
+    bottom: 14px;
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hygia-teaser {
+    transition: none;
+  }
+}
