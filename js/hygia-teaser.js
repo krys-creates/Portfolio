@@ -48,7 +48,7 @@
     '<div class="hygia-teaser__body">' +
       '<p class="hygia-teaser__eyebrow"><span>//</span> coming soon</p>' +
       '<h2 class="hygia-teaser__title">Hygia</h2>' +
-      '<p class="hygia-teaser__text">AI-powered app that powers coordinated hospital cleaning services.</p>' +
+      '<p class="hygia-teaser__text">AI-powered app that streamlines coordinated hospital cleaning services.</p>' +
     '</div>';
 
   var closeBtn = card.querySelector('.hygia-teaser__close');
