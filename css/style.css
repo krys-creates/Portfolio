@@ -1502,3 +1502,85 @@ html[data-theme="dark"] img[src$="codex.png"] {
     transition: none;
   }
 }
+
+/* link to the product pitch inside the card */
+.hygia-teaser__link {
+  display: inline-block;
+  margin-top: 0.5rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--color-link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.hygia-teaser__link:hover,
+.hygia-teaser__link:focus-visible {
+  color: var(--color-link-hover);
+}
+
+/* the small tab left behind after the card is closed; click to bring it back */
+.hygia-tab {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.45rem 0.85rem 0.45rem 0.5rem;
+  background: var(--color-white);
+  border: 1px solid var(--color-border-strong);
+  border-left: 3px solid var(--color-orange);
+  border-radius: 4px;
+  box-shadow: 0 8px 22px rgba(23, 20, 18, 0.14);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--color-text);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s var(--ease-soft), visibility 0.3s,
+              border-color var(--transition-fast) var(--ease-soft);
+}
+
+.hygia-tab.is-visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+.hygia-tab:hover,
+.hygia-tab:focus-visible {
+  border-color: var(--color-orange);
+}
+
+.hygia-tab:focus-visible {
+  outline: 2px solid var(--color-orange);
+  outline-offset: 2px;
+}
+
+.hygia-tab__logo {
+  width: 26px;
+  height: auto;
+}
+
+.hygia-tab__soon {
+  color: var(--color-orange-text);
+  font-weight: 500;
+}
+
+@media (max-width: 640px) {
+  .hygia-tab {
+    right: 14px;
+    bottom: 14px;
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hygia-tab {
+    transition: none;
+  }
+}

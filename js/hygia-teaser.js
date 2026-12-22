@@ -1,10 +1,12 @@
 /**
  * hygia-teaser.js
- * A small, closable "coming soon" card for the Hygia project, shown on the
- * home page (/WORKS) once the visitor has scrolled a little way into the works
- * section. It appears at most once per browsing session: it is marked as seen
- * the moment it is shown, so going to another page and coming back to /WORKS
- * does not bring it up again, whether or not it was closed.
+ * A small, closable "coming soon" card for the Hygia project on the home page
+ * (/WORKS), with a link to the product pitch.
+ *
+ * The card opens by itself at most once per browsing session, once the visitor
+ * has scrolled a little way into the works section. After it is closed (or when
+ * the visitor comes back from another page) a small "Hygia" tab stays in the
+ * corner, and clicking it brings the card back.
  */
 (function () {
   'use strict';
@@ -13,6 +15,7 @@
   if (!works) return;
 
   var KEY = 'hygiaTeaserShown';
+  var PITCH_URL = 'https://drive.google.com/file/d/17Mmufu1w4DOOqgrlhi0YPDdYbpxaJQVr/view';
 
   // ---- "already shown this session?" -------------------------------------
   // sessionStorage first; window.name is the fallback for browsers that block
@@ -35,11 +38,10 @@
     } catch (e) { /* ignore */ }
   }
 
-  if (wasShown()) return;
-
-  // ---- build the card ----------------------------------------------------
+  // ---- build the card and the reopen tab ---------------------------------
   var card = document.createElement('aside');
   card.className = 'hygia-teaser';
+  card.id = 'hygia-teaser';
   card.setAttribute('aria-label', 'Hygia, coming soon');
   card.setAttribute('aria-hidden', 'true');
   card.innerHTML =
@@ -49,37 +51,73 @@
       '<p class="hygia-teaser__eyebrow"><span>//</span> coming soon</p>' +
       '<h2 class="hygia-teaser__title">Hygia</h2>' +
       '<p class="hygia-teaser__text">AI-powered app that streamlines coordinated hospital cleaning services.</p>' +
+      '<a class="hygia-teaser__link" href="' + PITCH_URL + '" target="_blank" rel="noopener noreferrer">view product pitch here &gt;</a>' +
     '</div>';
 
-  var closeBtn = card.querySelector('.hygia-teaser__close');
-  var opened = false;
+  var tab = document.createElement('button');
+  tab.type = 'button';
+  tab.className = 'hygia-tab';
+  tab.setAttribute('aria-controls', 'hygia-teaser');
+  tab.setAttribute('aria-expanded', 'false');
+  tab.innerHTML =
+    '<img class="hygia-tab__logo" src="assets/images/hygia-logo.png" alt="" width="26" height="25">' +
+    '<span>Hygia <span class="hygia-tab__soon">// soon</span></span>';
 
-  function close() {
-    card.classList.remove('is-open');
-    card.setAttribute('aria-hidden', 'true');
-    document.removeEventListener('keydown', onKeydown);
+  var closeBtn = card.querySelector('.hygia-teaser__close');
+  var footer = document.querySelector('.site-footer');
+  var opened = false;   // the card has been shown (now or earlier this session)
+
+  document.body.appendChild(card);
+  document.body.appendChild(tab);
+
+  // keep both clear of the footer (its LinkedIn button sits in the same corner)
+  function dock() {
+    var gap = window.innerWidth <= 640 ? 14 : 20;
+    var overlap = footer ? window.innerHeight - footer.getBoundingClientRect().top : 0;
+    var bottom = overlap > 0 ? (overlap + 10) + 'px' : '';
+    var fits = overlap + 10 > gap;
+    card.style.bottom = fits ? bottom : '';
+    tab.style.bottom = fits ? bottom : '';
   }
 
   function onKeydown(e) {
     if (e.key === 'Escape') close();
   }
 
+  function showCard() {
+    tab.classList.remove('is-visible');
+    tab.setAttribute('aria-expanded', 'true');
+    card.classList.add('is-open');
+    card.setAttribute('aria-hidden', 'false');
+    document.addEventListener('keydown', onKeydown);
+    dock();
+  }
+
+  function showTab() {
+    tab.classList.add('is-visible');
+    tab.setAttribute('aria-expanded', 'false');
+    dock();
+  }
+
+  function close() {
+    var hadFocus = card.contains(document.activeElement);
+    card.classList.remove('is-open');
+    card.setAttribute('aria-hidden', 'true');
+    document.removeEventListener('keydown', onKeydown);
+    showTab();
+    // keyboard users: land on the tab that brings the card back
+    if (hadFocus) window.setTimeout(function () { tab.focus({ preventScroll: true }); }, 60);
+  }
+
   closeBtn.addEventListener('click', close);
 
-  function open() {
-    if (opened) return;
-    opened = true;
-    markShown();                         // seen from now on, closed or not
-    document.body.appendChild(card);
-    // let the browser paint the hidden state first so the slide-in animates
-    window.setTimeout(function () {
-      card.classList.add('is-open');
-      card.setAttribute('aria-hidden', 'false');
-      document.addEventListener('keydown', onKeydown);
-    }, 30);
-    window.removeEventListener('scroll', onScroll);
-    window.removeEventListener('resize', onScroll);
-  }
+  tab.addEventListener('click', function () {
+    showCard();
+    window.setTimeout(function () { closeBtn.focus({ preventScroll: true }); }, 60);
+  });
+
+  window.addEventListener('scroll', dock, { passive: true });
+  window.addEventListener('resize', dock);
 
   // ---- when to show it ---------------------------------------------------
   var armed = !document.documentElement.classList.contains('is-loading');
@@ -87,6 +125,15 @@
 
   function mobileNoticeOpen() {
     return !!document.querySelector('.mobile-notice.is-open');
+  }
+
+  function open() {
+    if (opened) return;
+    opened = true;
+    markShown();                         // won't auto-open again this session
+    showCard();
+    window.removeEventListener('scroll', onScroll);
+    window.removeEventListener('resize', onScroll);
   }
 
   function check() {
@@ -106,6 +153,13 @@
     if (now - lastCheck < 120) return;   // cheap throttle
     lastCheck = now;
     check();
+  }
+
+  // already seen this session: no popup, just the tab that brings it back
+  if (wasShown()) {
+    opened = true;
+    showTab();
+    return;
   }
 
   window.addEventListener('scroll', onScroll, { passive: true });
